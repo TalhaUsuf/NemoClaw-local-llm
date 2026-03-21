@@ -273,6 +273,62 @@ def health_monitor(
     console.print(result)
 
 
+@app.command()
+def preflight():
+    """Run system preflight checks (Docker, OpenShell, ports, GPU)."""
+    result = _invoke(
+        "Run all preflight checks: Docker running, OpenShell installed, ports 8080 and 18789 available, "
+        "detect GPU hardware. Report any issues."
+    )
+    console.print(result)
+
+
+@app.command(name="nim-start")
+def nim_start(
+    model: str = typer.Option("nvidia/nemotron-3-nano-30b-a3b", "--model", help="NIM model to run"),
+    sandbox: str = typer.Option("openclaw", "--sandbox", help="Sandbox this NIM serves"),
+    port: int = typer.Option(8000, "--port", help="Host port for NIM"),
+):
+    """Start a local NIM inference container."""
+    result = _invoke(
+        f"Start NIM container for model '{model}' serving sandbox '{sandbox}' on port {port}. "
+        f"Pull the image, start container, wait for health."
+    )
+    console.print(result)
+
+
+@app.command(name="nim-stop")
+def nim_stop(
+    sandbox: str = typer.Option("openclaw", "--sandbox", help="Sandbox whose NIM to stop"),
+):
+    """Stop the NIM inference container."""
+    result = _invoke(f"Stop and remove the NIM container for sandbox '{sandbox}'.")
+    console.print(result)
+
+
+@app.command(name="nim-status")
+def nim_status_cmd(
+    sandbox: str = typer.Option("openclaw", "--sandbox", help="Sandbox whose NIM to check"),
+):
+    """Check NIM container status and health."""
+    result = _invoke(f"Check NIM container status and health for sandbox '{sandbox}'.")
+    console.print(result)
+
+
+@app.command(name="sandbox-list")
+def sandbox_list():
+    """List all registered sandboxes."""
+    result = _invoke("List all sandboxes in the registry with their model, provider, GPU status, and policies.")
+    console.print(result)
+
+
+@app.command(name="credentials")
+def credentials_cmd():
+    """List all stored credentials (masked)."""
+    result = _invoke("List all stored credentials with masked values.")
+    console.print(result)
+
+
 @app.command(name="policy-add")
 def policy_add(
     preset: str = typer.Argument(help="Policy preset name (e.g., slack, docker, telegram)"),

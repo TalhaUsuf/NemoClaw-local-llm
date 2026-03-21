@@ -10,6 +10,13 @@ from langchain.agents import create_agent
 from nemoclaw_langchain.middleware.auth import AuthMiddleware
 from nemoclaw_langchain.middleware.logging_mw import LoggingMiddleware, log_tool_execution
 from nemoclaw_langchain.models import get_llm
+from nemoclaw_langchain.tools.credentials import (
+    get_credential,
+    list_credentials,
+    save_credential,
+    validate_credential_format,
+    write_auth_profile,
+)
 from nemoclaw_langchain.tools.inference import (
     configure_inference,
     get_inference_status,
@@ -42,9 +49,12 @@ Onboarding workflow:
 1. Determine endpoint type
 2. Resolve endpoint URL
 3. Resolve credential environment variable name
-4. Validate API key against the endpoint (if credentials available)
-5. Configure the inference provider via OpenShell
-6. Save onboard configuration
+4. Check credentials: get_credential → validate_credential_format
+5. If missing, tell user to provide API key and save_credential
+6. Validate API key against the endpoint
+7. Configure the inference provider via OpenShell
+8. Write auth profile for OpenClaw
+9. Save onboard configuration
 
 Always validate credentials before configuring the provider.
 Report the configuration summary after successful onboarding.
@@ -66,6 +76,12 @@ def create_inference_config_agent(llm=None):
             save_onboard_config,
             resolve_endpoint_url,
             resolve_credential_env_name,
+            # Credential management
+            get_credential,
+            save_credential,
+            validate_credential_format,
+            list_credentials,
+            write_auth_profile,
         ],
         system_prompt=INFERENCE_CONFIG_SYSTEM_PROMPT,
         name="inference_config_agent",

@@ -22,7 +22,10 @@ from nemoclaw_langchain.middleware.rate_limit import RateLimitMiddleware
 from nemoclaw_langchain.middleware.safety import SafetyMiddleware
 from nemoclaw_langchain.middleware.state_tracking import StateTrackingMiddleware
 from nemoclaw_langchain.models import get_llm
+from nemoclaw_langchain.tools.credentials import list_credentials
 from nemoclaw_langchain.tools.inference import get_inference_status
+from nemoclaw_langchain.tools.preflight import run_preflight_checks
+from nemoclaw_langchain.tools.registry import list_registered_sandboxes
 from nemoclaw_langchain.tools.sandbox import get_sandbox_status
 from nemoclaw_langchain.tools.state import get_blueprint_state
 
@@ -223,6 +226,9 @@ def create_orchestrator_agent(llm=None):
             get_blueprint_state,
             get_sandbox_status,
             get_inference_status,
+            list_registered_sandboxes,
+            list_credentials,
+            run_preflight_checks,
         ],
         system_prompt=ORCHESTRATOR_SYSTEM_PROMPT,
         name="orchestrator",
