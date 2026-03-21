@@ -199,6 +199,80 @@ def chat():
         console.print(f"\n{response}\n")
 
 
+@app.command(name="service-start")
+def service_start(
+    service: str = typer.Argument(help="Service name (telegram-bridge, cloudflared, gateway, auto-pair-watcher, nim-health-monitor)"),
+    command: str = typer.Option("", "--command", help="Command to run (e.g. 'node scripts/telegram-bridge.js')"),
+    sandbox: str = typer.Option("openclaw", "--sandbox", help="Sandbox this service belongs to"),
+):
+    """Start a background service."""
+    parts = [f"Start background service '{service}'"]
+    if command:
+        parts.append(f"with command: {command}")
+    parts.append(f"for sandbox '{sandbox}'")
+    result = _invoke(". ".join(parts))
+    console.print(result)
+
+
+@app.command(name="service-stop")
+def service_stop(
+    service: str = typer.Argument(help="Service name to stop"),
+    sandbox: str = typer.Option("openclaw", "--sandbox", help="Sandbox this service belongs to"),
+):
+    """Stop a running background service."""
+    result = _invoke(f"Stop background service '{service}' for sandbox '{sandbox}'.")
+    console.print(result)
+
+
+@app.command(name="service-status")
+def service_status(
+    sandbox: str = typer.Option("openclaw", "--sandbox", help="Sandbox to list services for"),
+):
+    """List all managed background services and their status."""
+    result = _invoke(f"List all running background services for sandbox '{sandbox}'.")
+    console.print(result)
+
+
+@app.command(name="service-logs")
+def service_logs(
+    service: str = typer.Argument(help="Service name to read logs for"),
+    lines: int = typer.Option(50, "-n", "--lines", help="Number of log lines to show"),
+    sandbox: str = typer.Option("openclaw", "--sandbox", help="Sandbox this service belongs to"),
+):
+    """Read logs from a background service."""
+    result = _invoke(f"Read the last {lines} log lines from service '{service}' for sandbox '{sandbox}'.")
+    console.print(result)
+
+
+@app.command(name="health-check")
+def health_check(
+    url: str = typer.Argument(help="HTTP endpoint URL to check"),
+    timeout: int = typer.Option(60, "--timeout", help="Maximum wait time in seconds"),
+    interval: int = typer.Option(5, "--interval", help="Seconds between checks"),
+):
+    """Wait for an HTTP endpoint to become healthy."""
+    result = _invoke(
+        f"Wait for endpoint {url} to become healthy. "
+        f"Timeout: {timeout}s, check interval: {interval}s."
+    )
+    console.print(result)
+
+
+@app.command(name="health-monitor")
+def health_monitor(
+    name: str = typer.Argument(help="Name for this health monitor"),
+    url: str = typer.Argument(help="HTTP endpoint URL to monitor"),
+    interval: int = typer.Option(30, "--interval", help="Seconds between health checks"),
+    sandbox: str = typer.Option("openclaw", "--sandbox", help="Sandbox this monitor belongs to"),
+):
+    """Start a recurring background health-check monitor."""
+    result = _invoke(
+        f"Schedule a recurring health check named '{name}' for endpoint {url}, "
+        f"checking every {interval} seconds for sandbox '{sandbox}'."
+    )
+    console.print(result)
+
+
 @app.command(name="policy-add")
 def policy_add(
     preset: str = typer.Argument(help="Policy preset name (e.g., slack, docker, telegram)"),

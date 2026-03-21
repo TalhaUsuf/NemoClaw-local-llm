@@ -16,6 +16,7 @@ from nemoclaw_langchain.agents.inference_config import create_inference_config_a
 from nemoclaw_langchain.agents.infrastructure import create_infrastructure_agent
 from nemoclaw_langchain.agents.migration import create_migration_agent
 from nemoclaw_langchain.agents.policy import create_policy_agent
+from nemoclaw_langchain.agents.scheduler import create_scheduler_agent
 from nemoclaw_langchain.middleware.logging_mw import LoggingMiddleware, log_tool_execution
 from nemoclaw_langchain.middleware.rate_limit import RateLimitMiddleware
 from nemoclaw_langchain.middleware.safety import SafetyMiddleware
@@ -54,6 +55,11 @@ def _policy_agent():
 @lru_cache(maxsize=1)
 def _conversational_agent():
     return create_conversational_agent()
+
+
+@lru_cache(maxsize=1)
+def _scheduler_agent():
+    return create_scheduler_agent()
 
 
 # ---------------------------------------------------------------------------
@@ -121,6 +127,20 @@ def delegate_to_conversational(question: str) -> str:
     return result["messages"][-1].content
 
 
+@tool
+def delegate_to_scheduler(task: str) -> str:
+    """Delegate background service and scheduling tasks to the Scheduler Agent.
+
+    Use for: starting/stopping background services (telegram-bridge, cloudflared,
+    gateway), scheduling recurring health checks on endpoints, waiting for sandbox
+    or inference endpoints to become ready, reading service logs, listing running
+    services.
+    """
+    agent = _scheduler_agent()
+    result = agent.invoke({"messages": [("user", task)]})
+    return result["messages"][-1].content
+
+
 # ---------------------------------------------------------------------------
 # Parallel status check (async)
 # ---------------------------------------------------------------------------
@@ -164,6 +184,7 @@ ROUTING RULES:
 - Migration (migrate host to sandbox, eject/rollback) -> delegate_to_migration
 - Inference setup (onboard, API keys, provider config, model selection) -> delegate_to_inference
 - Policy management (add/list policies, presets) -> delegate_to_policy
+- Background services, health checks, scheduling, service logs -> delegate_to_scheduler
 - General questions, explanations, troubleshooting -> delegate_to_conversational
 
 For simple read-only queries (quick status checks), you may use the direct
@@ -196,6 +217,7 @@ def create_orchestrator_agent(llm=None):
             delegate_to_migration,
             delegate_to_inference,
             delegate_to_policy,
+            delegate_to_scheduler,
             delegate_to_conversational,
             # Direct read-only tools for quick queries
             get_blueprint_state,
