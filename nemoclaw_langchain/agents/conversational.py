@@ -9,6 +9,15 @@ from langchain.agents import create_agent
 
 from nemoclaw_langchain.middleware.logging_mw import LoggingMiddleware, log_tool_execution
 from nemoclaw_langchain.models import get_llm
+from nemoclaw_langchain.tools.chat_history import (
+    append_message,
+    create_session,
+    get_session_history,
+    get_session_summary,
+    list_sessions,
+    reset_session,
+    summarize_session,
+)
 from nemoclaw_langchain.tools.inference import get_inference_status
 from nemoclaw_langchain.tools.sandbox import get_sandbox_status
 from nemoclaw_langchain.tools.state import get_blueprint_state, get_onboard_config
@@ -31,6 +40,15 @@ You can answer questions about:
 - Migration and rollback procedures
 - Troubleshooting common issues
 
+CHAT SESSION MANAGEMENT:
+- Create sessions with create_session() for persistent conversation tracking
+- Log all messages with append_message() (role: user/assistant/system/tool)
+- Retrieve history with get_session_history()
+- List all sessions with list_sessions()
+- Reset/clear a session with reset_session() (archives the log)
+- Summarize a session using the LLM with summarize_session()
+- Retrieve past summaries with get_session_summary()
+
 For operations that modify state (launch, migrate, configure, etc.),
 advise the user to use the appropriate CLI command.
 
@@ -50,6 +68,14 @@ def create_conversational_agent(llm=None):
             get_sandbox_status,
             get_inference_status,
             get_onboard_config,
+            # Chat history & session management
+            create_session,
+            append_message,
+            get_session_history,
+            list_sessions,
+            reset_session,
+            summarize_session,
+            get_session_summary,
         ],
         system_prompt=CONVERSATIONAL_SYSTEM_PROMPT,
         name="conversational_agent",

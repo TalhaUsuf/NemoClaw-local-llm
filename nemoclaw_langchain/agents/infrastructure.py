@@ -39,6 +39,21 @@ from nemoclaw_langchain.tools.registry import (
     remove_sandbox_from_registry,
     update_sandbox_registry,
 )
+from nemoclaw_langchain.tools.gateway import (
+    get_gateway_status,
+    sandbox_copy,
+    sandbox_exec,
+    start_gateway,
+    start_port_forward,
+    stop_gateway,
+    stop_port_forward,
+)
+from nemoclaw_langchain.tools.openclaw_config import (
+    generate_openclaw_config,
+    get_dashboard_url,
+    get_openclaw_config,
+    setup_sandbox_entrypoint,
+)
 from nemoclaw_langchain.tools.sandbox import (
     connect_sandbox,
     create_sandbox,
@@ -130,6 +145,21 @@ def create_infrastructure_agent(llm=None):
             detect_openshell_version,
             detect_openclaw_version,
             get_system_info,
+            # Gateway management
+            start_gateway,
+            stop_gateway,
+            get_gateway_status,
+            # Port forwarding
+            start_port_forward,
+            stop_port_forward,
+            # Sandbox file operations
+            sandbox_copy,
+            sandbox_exec,
+            # OpenClaw config
+            generate_openclaw_config,
+            get_openclaw_config,
+            setup_sandbox_entrypoint,
+            get_dashboard_url,
         ],
         system_prompt=INFRASTRUCTURE_SYSTEM_PROMPT,
         name="infrastructure_agent",

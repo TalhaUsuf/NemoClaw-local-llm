@@ -199,6 +199,43 @@ def chat():
         console.print(f"\n{response}\n")
 
 
+@app.command(name="gateway-start")
+def gateway_start_cmd():
+    """Start the OpenShell gateway."""
+    result = _invoke("Start the OpenShell gateway. Destroy any existing gateway first, then start fresh.")
+    console.print(result)
+
+
+@app.command(name="gateway-stop")
+def gateway_stop_cmd():
+    """Stop the OpenShell gateway."""
+    result = _invoke("Stop and destroy the OpenShell gateway.", confirmed=True)
+    console.print(result)
+
+
+@app.command(name="gateway-status")
+def gateway_status_cmd():
+    """Check gateway connection status."""
+    result = _invoke("Check the OpenShell gateway connection status.")
+    console.print(result)
+
+
+@app.command(name="session-list")
+def session_list_cmd():
+    """List all chat sessions."""
+    result = _invoke("List all chat sessions with message counts and last activity.")
+    console.print(result)
+
+
+@app.command(name="session-summarize")
+def session_summarize_cmd(
+    session_id: str = typer.Argument(help="Session ID to summarize"),
+):
+    """Summarize a chat session using the LLM."""
+    result = _invoke(f"Summarize chat session '{session_id}' into 3-5 bullet points.")
+    console.print(result)
+
+
 @app.command(name="service-start")
 def service_start(
     service: str = typer.Argument(help="Service name (telegram-bridge, cloudflared, gateway, auto-pair-watcher, nim-health-monitor)"),

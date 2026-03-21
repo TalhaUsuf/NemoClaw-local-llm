@@ -44,8 +44,14 @@ def mock_subprocess_for_tools():
     with patch("nemoclaw_langchain.tools.sandbox.subprocess") as sandbox_sp, \
          patch("nemoclaw_langchain.tools.migration.subprocess") as migration_sp, \
          patch("nemoclaw_langchain.tools.policy.subprocess") as policy_sp, \
-         patch("nemoclaw_langchain.tools.inference.subprocess", create=True) as inf_sp:
-        for sp in (sandbox_sp, migration_sp, policy_sp, inf_sp):
+         patch("nemoclaw_langchain.tools.inference.subprocess", create=True) as inf_sp, \
+         patch("nemoclaw_langchain.tools.gateway.subprocess") as gateway_sp, \
+         patch("nemoclaw_langchain.tools.preflight.subprocess", create=True) as preflight_sp, \
+         patch("nemoclaw_langchain.tools.nim.subprocess") as nim_sp, \
+         patch("nemoclaw_langchain.tools.blueprint.subprocess") as blueprint_sp, \
+         patch("nemoclaw_langchain.tools.openclaw_config.subprocess", create=True) as oc_sp:
+        for sp in (sandbox_sp, migration_sp, policy_sp, inf_sp,
+                   gateway_sp, preflight_sp, nim_sp, blueprint_sp, oc_sp):
             sp.run = MagicMock(return_value=MagicMock(
                 returncode=0,
                 stdout=json.dumps({"state": "running", "uptime": "1h 15m"}),
@@ -57,6 +63,10 @@ def mock_subprocess_for_tools():
             "migration": migration_sp,
             "policy": policy_sp,
             "inference": inf_sp,
+            "gateway": gateway_sp,
+            "preflight": preflight_sp,
+            "nim": nim_sp,
+            "blueprint": blueprint_sp,
         }
 
 
